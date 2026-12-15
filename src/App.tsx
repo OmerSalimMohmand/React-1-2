@@ -1,5 +1,9 @@
 import { useState } from "react";
 import Message from "./components/Message";
+import { produce } from "immer";
+import NavBar from "./components/NavBar";
+import Carts from "./components/Carts";
+import ExpandableText from "./components/ExpandableText";
 
 const App = () => {
   const [drink, setDrink] = useState({
@@ -72,9 +76,55 @@ const App = () => {
   };
 
   const handleClick5 = () => {
-    setBugs(bugs.map((bug) => (bug.id === 1 ? { ...bug, fixed: true } : bug)));
+    // setBugs(bugs.map((bug) => (bug.id === 1 ? { ...bug, fixed: true } : bug)));
+    setBugs(
+      produce((draft) => {
+        const bug = draft.find((bug) => bug.id === 1);
+        if (bug) bug.fixed = true;
+      }),
+    );
   };
 
+  const [cartItems, setCartItems] = useState(["product1", "product2"]);
+
+  const [game, setGame] = useState({
+    id: 1,
+    player: {
+      name: "Ibrahim",
+    },
+  });
+
+  const handleClick6 = () => {
+    return setGame({
+      ...game,
+      player: { ...game.player, name: "Omer" },
+    });
+  };
+
+  const [pizza, setPizza] = useState({
+    name: "Hala Chicken Pizza",
+    toppings: ["Mushroom"],
+  });
+
+  const handleClick7 = () => {
+    setPizza({
+      ...pizza,
+      toppings: [...pizza.toppings, "Ketchup"],
+    });
+  };
+
+  const [cart, setCart] = useState([
+    { id: 1, title: "product1", quantity: 10 },
+    { id: 2, title: "product2", quantity: 20 },
+  ]);
+
+  const handleClick8 = () => {
+    setCart(
+      cart.map((item) =>
+        item.id === 1 ? { ...item, quantity: item.quantity + 5 } : item,
+      ),
+    );
+  };
   return (
     <div>
       <button
@@ -128,6 +178,56 @@ const App = () => {
       </button>
       <br />
       {JSON.stringify(bugs)}
+      <br />
+      <hr />
+      <NavBar cartItemsCount={cartItems.length}></NavBar>
+      <hr />
+      <Carts
+        cartItems={cartItems}
+        onClear={() => setCartItems([])}
+        onRemove={(item) =>
+          setCartItems(cartItems.filter((cartItem) => cartItem != item))
+        }
+      ></Carts>
+      <hr />
+      <button
+        type="button"
+        className="btn btn-primary"
+        onClick={() => handleClick6()}
+      >
+        Change Player
+      </button>
+      <br />
+      {JSON.stringify(game)}
+      <hr />
+      <button
+        type="button"
+        className="btn btn-primary"
+        onClick={() => handleClick7()}
+      >
+        Add Topping
+      </button>
+      <br />
+      {JSON.stringify(pizza)}
+      <hr />
+      <button
+        type="button"
+        className="btn btn-primary"
+        onClick={() => handleClick8()}
+      >
+        Change Qty
+      </button>
+      <br />
+      {JSON.stringify(cart)}
+      <hr />
+      <ExpandableText maxChars={100}>
+        The sun was setting behind the mountains, painting the sky in shades of
+        orange and purple. A gentle breeze moved through the trees as people
+        walked along the quiet streets. Somewhere nearby, a little café was
+        serving freshly brewed coffee, while soft music played in the
+        background. Life seemed peaceful, and for a moment, nobody was in a
+        hurry.
+      </ExpandableText>
     </div>
   );
 };
